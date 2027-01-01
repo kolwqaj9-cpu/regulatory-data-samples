@@ -4,33 +4,37 @@ Sample data: ../../115 (see starter repo `statutory-due-diligence-starter`).
 
 Doorbell: https://determinationdata.com/statutory-desk/?sku=DD-LINTER-149&gate=canary&src=topic_88
 
-
 ---
 
-# DD-FRESH-JUR-US-DE-DYNAMIC-OVERWRITE-499 — Full Corporate Entity Fingerprint Index (Public Verification Layer)
+# PS-00 — Public Fingerprint Layer (built from the SKU's R2 eval_slice.parquet slice)
 
-**Publisher:** Strata Data LLC (dba Determination Data) · Business entities only · Non-FCRA · Zero natural-person PII
+**Publisher:** Strata Data LLC (dba Determination Data) · Business entities / commercial parcels only · Non-FCRA
 
-This public layer exposes **all 1299 matched corporate entity fingerprints** from the `DD-FRESH-JUR-US-DE-DYNAMIC-OVERWRITE-499` statutory cross-source reconciliation volume, so compliance engineers can run an exact local blind collision against their own vendor ledger without uploading a single name.
+This public layer is built from the SKU's R2 delivery slice `eval_slice.parquet` (the paid vault is larger) and exposes **all 4999 matched corporate entity fingerprints** from `PS-00`.
 
 | Field | Public value |
 |---|---|
-| `entity_fingerprint` | SHA-256 derived 16-hex normalized corporate key |
+| `entity_fingerprint` | SHA-256 derived 16-hex key (formula below) |
 | `masked_key_prefix` | First 8 hex chars for lookup sharding |
-| `jurisdiction` | Sovereign statutory jurisdiction |
-| `red_flag_tier` | `CROSS_SOURCE_RED_FLAG` / `SINGLE_SOURCE_WATCH` |
-| `hit_source_count` | Number of orthogonal statutory sources agreeing |
-| `enforcement_case_id` | `[LOCKED_TIER_149]` |
-| `penalty_usd_equiv` | `[LOCKED_TIER_149]` |
-| `parent_ultimate_lei` | `[LOCKED_TIER_149]` |
-| `statutory_source_uri` | `[LOCKED_TIER_149]` |
-| `cross_source_hard_key` | `[LOCKED_TIER_149]` |
+| `jurisdiction` | Jurisdiction carried by the payload row (`UNSPECIFIED` when the payload has none) |
+| `signal_count` | Number of statutory records / mines recorded for this row in this SKU payload |
+| `red_flag_tier` | `CROSS_SOURCE_RED_FLAG` (>=2 independent source families or distinct mines) / `SINGLE_SOURCE_WATCH` (one source) / `NO_SIGNAL_RECORDED` (signal_count = 0) |
+| `enforcement_action_count` | `[LOCKED_TIER_29]` |
+| `permit_count` | `[LOCKED_TIER_29]` |
+| `agency_notice_count` | `[LOCKED_TIER_29]` |
+| `registry_status` | `[LOCKED_TIER_29]` |
+| `hard_key_value` | `[LOCKED_TIER_29]` |
+| `incorporation_date` | `[LOCKED_TIER_29]` |
+| `unlock_checkout_url` | Per-SKU checkout deep link (src tag identifies this repo) |
 
-## Single-Source Normal vs Cross-Source Contradiction (Corporate Entities)
-- Jurisdiction `US_DE`: single-source corporate registry = Active / Good Standing; cross-agency orthogonal alignment = adverse statutory signal. `enforcement_case_id` / `penalty_usd_equiv` / `parent_ultimate_lei` / `statutory_source_uri` = `[LOCKED_TIER_149]`.
-- Jurisdiction `US_DE`: single-source corporate registry = Active / Good Standing; cross-agency orthogonal alignment = adverse statutory signal. `enforcement_case_id` / `penalty_usd_equiv` / `parent_ultimate_lei` / `statutory_source_uri` = `[LOCKED_TIER_149]`.
+## How to reproduce a fingerprint locally
+`entity_fingerprint = SHA-256('STRATA_BAIT_PUBLIC_V2::' + N)[:16]` where N = your vendor name uppercased with every character outside [A-Z0-9] removed (e.g. 'ACME LOGISTICS, LTD.' -> 'ACMELOGISTICSLTD').
 
-## Unlock the Full Orthogonal Workpaper ($149 One-Time Software Tool License)
-https://determinationdata.com/checkout/mor?sku=DD-FRESH-JUR-US-DE-DYNAMIC-OVERWRITE-499&gate=certificate&src=bait_kaggle_flagship-dd-fresh-jur-us-de-dynamic-overwrite-499
+## Reading the tier column
+- `CROSS_SOURCE_RED_FLAG` = the row carries >=2 independent statutory source families (or >=2 distinct mines) inside this SKU payload. `SINGLE_SOURCE_WATCH` = one source only. `NO_SIGNAL_RECORDED` = none.
+- This layer makes NO registry-status claim (Active / Good Standing / Dissolved). Locked payload columns: `enforcement_action_count`, `permit_count`, `agency_notice_count`, `registry_status`, `hard_key_value`, `incorporation_date` = `[LOCKED_TIER_29]`.
 
-Pure static · Zero external links · Zero macros · 100% local air-gapped execution · SHA-256 lineage + timestamp proof + Ed25519 signed audit deliverable. Under the $200/$250 corporate-card small-software expense threshold; no vendor onboarding approval required.
+## Unlock the Full Workpaper ($29 One-Time Software Tool License)
+https://determinationdata.com/checkout/mor?sku=PS-00&gate=certificate&src=bait_github_regulatory-data-samples
+
+Pure static · 100% local execution · no third-party trackers (the only outbound link is the checkout URL above) · SHA-256 lineage recorded in the SKU's R2 delivery manifest. Under the $200/$250 corporate-card small-software expense threshold; no vendor onboarding approval required.
